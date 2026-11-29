@@ -40,14 +40,18 @@ export class Patcher {
           return function (child: any, ...args: any[]) {
             const thisIsSearchView = this.hasOwnProperty("searchQuery");
             const hasBacklinks = child?.backlinkDom;
+            // Recent Obsidian versions also add children without a result DOM
+            // to search views; wait for one that has it instead of crashing.
+            const resultDom = child?.dom || child?.backlinkDom;
 
             if (
               (thisIsSearchView || hasBacklinks) &&
+              resultDom &&
               !patcher.triedPatchingSearchResultItem
             ) {
               patcher.triedPatchingSearchResultItem = true;
               try {
-                patcher.patchSearchResultDom(child.dom || child.backlinkDom);
+                patcher.patchSearchResultDom(resultDom);
               } catch (error) {
                 patcher.reportError(
                   error,
