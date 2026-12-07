@@ -1,11 +1,11 @@
 import { JSX, createContext, useContext } from "solid-js";
 import { App, Keymap, MarkdownView, Notice } from "obsidian";
 import BetterBacklinksPlugin from "../../plugin";
-import { MouseOverEvent } from "../../types";
+import { InfinityScroll, MouseOverEvent } from "../../types";
 
 interface PluginContextProps {
   plugin: BetterBacklinksPlugin;
-  infinityScroll: any;
+  infinityScroll: InfinityScroll;
   children: JSX.Element;
 }
 
@@ -71,6 +71,7 @@ export function PluginContextProvider(props: PluginContextProps) {
       const target = event.target as HTMLElement;
       const previewLocation = {
         scroll: line,
+        line: line,
       };
       if (path) {
         props.plugin.app.workspace.trigger(

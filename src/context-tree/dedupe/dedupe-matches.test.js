@@ -1,5 +1,4 @@
 import { dedupeMatches } from "./dedupe-matches";
-import { cloneDeep } from "lodash";
 
 test("Removes neighboring identical matches without mutating the tree", () => {
   const input = {
@@ -66,7 +65,7 @@ test("Removes neighboring identical matches without mutating the tree", () => {
     ],
   };
 
-  const clone = cloneDeep(input);
+  const clone = structuredClone(input);
 
   const deduped = dedupeMatches(input);
 

@@ -80,7 +80,7 @@
   color: var(--text-muted);
 }
 
-.search-result-file-matches:has(.better-search-views-tree) {
+.search-result-file-matches.better-search-views-file-matches {
   overflow: hidden;
 
   font-size: var(--font-ui-smaller);
@@ -91,7 +91,7 @@
   border-radius: var(--radius-s);
 }
 
-.search-result-file-matches:has(.better-search-views-tree),
+.search-result-file-matches.better-search-views-file-matches,
 .better-search-views-tree .search-result-file-matches {
   margin: var(--size-4-1) 0 var(--size-4-1);
 }
@@ -101,13 +101,13 @@
 }
 
 .tree-item.search-result
-  > .search-result-file-matches:has(.better-search-views-tree) {
+  > .search-result-file-matches.better-search-views-file-matches {
   /* This fixes box shadow in child match boxes */
   padding-right: 1px;
   box-shadow: none;
 }
 
-.search-result-file-matches:has(.better-search-views-tree)
+.search-result-file-matches.better-search-views-file-matches
   .better-search-views-file-match:not(:hover) {
   background-color: var(--search-result-background);
   box-shadow: 0 0 0 1px var(--background-modifier-border);

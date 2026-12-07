@@ -1,22 +1,59 @@
 import {
+  CachedMetadata,
   CacheItem,
   FileStats,
   HeadingCache,
-  LinkCache,
   ListItemCache,
   Pos,
   SectionCache,
+  TFile,
 } from "obsidian";
+
+export interface MatchPosition {
+  position: Pos;
+}
 
 export interface createContextTreeProps {
   // todo: better naming. Separate metadata cache?
-  positions: LinkCache[];
+  positions: MatchPosition[];
   stat: FileStats;
   fileContents: string;
   filePath: string;
   listItems?: ListItemCache[];
   headings?: HeadingCache[];
   sections?: SectionCache[];
+}
+
+export interface InfinityScroll {
+  invalidateAll: () => void;
+}
+
+export type SearchMatchRange = [number, number] | { key: string };
+
+export interface SearchVChild {
+  content: string;
+  matches: SearchMatchRange[];
+  cache: CachedMetadata;
+  el: HTMLElement;
+}
+
+export interface SearchResultItem {
+  file: TFile;
+  el?: HTMLElement;
+  childrenEl?: HTMLElement;
+  parent: {
+    infinityScroll: InfinityScroll;
+  };
+  vChildren: {
+    _children?: SearchVChild[];
+    containerEl?: HTMLElement;
+  };
+  renderContentMatches: (...args: unknown[]) => unknown;
+}
+
+export interface SearchResultDom {
+  addResult: (...args: unknown[]) => SearchResultItem | undefined;
+  emptyResults: (...args: unknown[]) => unknown;
 }
 
 export interface SectionWithMatch {

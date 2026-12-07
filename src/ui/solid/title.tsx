@@ -1,7 +1,6 @@
 import { For, Match, Switch } from "solid-js";
 import { usePluginContext } from "./plugin-context";
 import { ListIcon } from "./icons/list-icon";
-import { ArrowRightIcon } from "./icons/arrow-right-icon";
 import { HeadingIcon } from "./icons/heading-icon";
 import { Breadcrumb, ContextTree, MouseOverEvent } from "../../types";
 import { listItemToken } from "../../patterns";
@@ -21,13 +20,14 @@ export function Title(props: TitleProps) {
   return (
     <div class="better-search-views-titles-container">
       <For each={props.breadcrumbs}>
-        {(breadcrumb, i) => {
-          const handleTitleClick = async (event: MouseEvent) =>
-            await handleClick(
+        {(breadcrumb) => {
+          const handleTitleClick = (event: MouseEvent) => {
+            void handleClick(
               event,
               props.contextTree.filePath,
               breadcrumb.position.start.line,
             );
+          };
 
           const handleTitleMouseover = (event: MouseOverEvent) =>
             handleMouseover(

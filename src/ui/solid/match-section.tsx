@@ -25,19 +25,19 @@ export function MatchSection(props: MatchSectionProps) {
             return (
               <div
                 class="search-result-file-match better-search-views-file-match markdown-preview-view markdown-rendered"
-                ref={async (el) => {
-                  await MarkdownRenderer.render(
+                ref={(el) => {
+                  void MarkdownRenderer.render(
                     app,
                     section.text,
                     el,
                     section.filePath,
-                    matchLifecycleManager
-                  );
-
-                  matchLifecycleManager.load();
+                    matchLifecycleManager,
+                  ).then(() => {
+                    matchLifecycleManager.load();
+                  });
                 }}
-                onClick={async (event) => {
-                  await handleClick(event, section.filePath, line);
+                onClick={(event) => {
+                  void handleClick(event, section.filePath, line);
                 }}
                 onMouseOver={(event) => {
                   handleMouseover(event, section.filePath, line);

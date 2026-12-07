@@ -1,7 +1,7 @@
 import { render } from "solid-js/web";
 import { PluginContextProvider } from "./plugin-context";
 import { Tree } from "./tree";
-import { ContextTree } from "../../types";
+import { ContextTree, InfinityScroll } from "../../types";
 import BetterBacklinksPlugin from "../../plugin";
 
 interface RenderContextTreeProps {
@@ -9,7 +9,7 @@ interface RenderContextTreeProps {
   highlights: string[];
   el: HTMLElement;
   plugin: BetterBacklinksPlugin;
-  infinityScroll: any;
+  infinityScroll: InfinityScroll;
 }
 
 export function renderContextTree({

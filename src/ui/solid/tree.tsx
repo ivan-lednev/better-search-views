@@ -1,4 +1,4 @@
-import { Accessor, createEffect, For } from "solid-js";
+import { Accessor, createEffect } from "solid-js";
 import { Branch } from "./branch";
 import { CollapsedContextTree, ContextTree } from "../../types";
 import { collapseEmptyNodes } from "../../context-tree/collapse/collapse-empty-nodes";
@@ -15,9 +15,12 @@ export function Tree(props: TreeProps) {
     branches: props.fileContextTree.branches.map(collapseEmptyNodes),
   });
 
-  let markContextRef: HTMLDivElement;
+  let markContextRef: HTMLDivElement | undefined;
 
   createEffect(() => {
+    if (!markContextRef) {
+      return;
+    }
     new Mark(markContextRef).mark(props.highlights, {
       element: "span",
       className: "search-result-file-matched-text",
@@ -27,7 +30,6 @@ export function Tree(props: TreeProps) {
   });
 
   return (
-    // @ts-ignore
     <div ref={markContextRef}>
       <Branch contextTree={collapsedTree()} />
     </div>

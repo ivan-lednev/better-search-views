@@ -1,5 +1,4 @@
 import { collapseEmptyNodes } from "./collapse-empty-nodes";
-import { cloneDeep } from "lodash";
 
 test("collapse empty nodes with 2 leaves, don't mutate original", () => {
   const input = {
@@ -40,7 +39,7 @@ test("collapse empty nodes with 2 leaves, don't mutate original", () => {
     ],
   };
 
-  const clone = cloneDeep(input);
+  const clone = structuredClone(input);
 
   const collapsed = collapseEmptyNodes(input);
 
