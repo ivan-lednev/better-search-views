@@ -26,8 +26,8 @@ export class Patcher {
   private readonly wrappedMatches = new WeakSet();
   private readonly wrappedSearchResultItems = new WeakSet();
   private currentNotice: Notice;
+  private triedPatchingSearchResultDom = false;
   private triedPatchingSearchResultItem = false;
-  private triedPatchingRenderContentMatches = false;
   private readonly disposerRegistry = new DisposerRegistry();
 
   constructor(private readonly plugin: BetterSearchViewsPlugin) {}
@@ -38,20 +38,12 @@ export class Patcher {
       around(Component.prototype, {
         addChild(old: Component["addChild"]) {
           return function (child: any, ...args: any[]) {
-            const thisIsSearchView = this.hasOwnProperty("searchQuery");
-            const hasBacklinks = child?.backlinkDom;
-            // Recent Obsidian versions also add children without a result DOM
-            // to search views; wait for one that has it instead of crashing.
-            const resultDom = child?.dom || child?.backlinkDom;
-
             if (
-              (thisIsSearchView || hasBacklinks) &&
-              resultDom &&
-              !patcher.triedPatchingSearchResultItem
+              !patcher.triedPatchingSearchResultDom &&
+              (this.hasOwnProperty("searchQuery") || child?.backlinkDom)
             ) {
-              patcher.triedPatchingSearchResultItem = true;
               try {
-                patcher.patchSearchResultDom(resultDom);
+                patcher.patchSearchResultDom(child?.dom || child?.backlinkDom);
               } catch (error) {
                 patcher.reportError(
                   error,
@@ -68,17 +60,27 @@ export class Patcher {
   }
 
   patchSearchResultDom(searchResultDom: any) {
+    // Bases also have searchQuery and a queue, but their addResult stores
+    // a row without returning a search item. Only patch a search results view.
+    const prototype = searchResultDom?.constructor?.prototype;
+    if (
+      typeof prototype?.addResult !== "function" ||
+      typeof prototype.emptyResults !== "function"
+    ) {
+      return;
+    }
+
+    this.triedPatchingSearchResultDom = true;
     const patcher = this;
     this.plugin.register(
-      around(searchResultDom.constructor.prototype, {
+      around(prototype, {
         addResult(old: any) {
           return function (...args: any[]) {
             patcher.disposerRegistry.onAddResult(this);
 
             const result = old.call(this, ...args);
 
-            if (!patcher.triedPatchingRenderContentMatches) {
-              patcher.triedPatchingRenderContentMatches = true;
+            if (!patcher.triedPatchingSearchResultItem) {
               try {
                 patcher.patchSearchResultItem(result);
               } catch (error) {
@@ -104,9 +106,15 @@ export class Patcher {
   }
 
   patchSearchResultItem(searchResultItem: any) {
+    const prototype = searchResultItem?.constructor?.prototype;
+    if (typeof prototype?.renderContentMatches !== "function") {
+      return;
+    }
+
+    this.triedPatchingSearchResultItem = true;
     const patcher = this;
     this.plugin.register(
-      around(searchResultItem.constructor.prototype, {
+      around(prototype, {
         renderContentMatches(old: any) {
           return function (...args: any[]) {
             const result = old.call(this, ...args);
